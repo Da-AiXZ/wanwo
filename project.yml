@@ -12,6 +12,14 @@ settings:
     TARGETED_DEVICE_FAMILY: "2"          # iPad only
     CODE_SIGN_STYLE: Automatic
     DEVELOPMENT_TEAM: ""
+    # ObjC 侧（WanWo/ + Platform/ 共 31 个 .m）全部是 ARC 写法：__weak/弱属性、
+    # 零 release/autorelease/retain/[super dealloc]（2026-12-04 全量核查）。
+    # 此前完全依赖 XcodeGen 内置 SettingPresets/base.yml 带 CLANG_ENABLE_OBJC_ARC，
+    # 预设一旦缺失（如工具链只装了 bin 未装 share）就静默退回 MRC，
+    # 报错形式极其误导（"returning block that lives on the local stack" /
+    # "cannot create __weak reference in file using manual reference counting"）。
+    # 故此处显式写死，不再依赖预设。
+    CLANG_ENABLE_OBJC_ARC: YES
 
 # M1 远程 SPM 依赖（10-design §十二已批准；§2.7"无本地 SPM 模块包"不受影响——
 # 远程包声明于本 packages: 节，非本地包）：
